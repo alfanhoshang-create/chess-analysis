@@ -1,0 +1,38 @@
+name: Build puzzles
+on: workflow_dispatch
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pandas zstandard
+      - run: curl -fLO https://database.lichess.org/lichess_db_puzzle.csv.zst
+      - name: Filter puzzles
+        run: |
+          python - <<'EOF'
+          import os
+          import pandas as pd
+
+          parts = []
+          for c in pd.read_csv("lichess_db_puzzle.csv.zst", chunksize=200_000):
+              c = c[(c.Rating >= 2000) & (c.RatingDeviation < 90) &
+                    (c.Popularity >= 80) & (c.NbPlays >= 100)]
+              parts.append(c[["PuzzleId", "FEN", "Moves", "Rating", "Themes"]])
+
+          df = pd.concat(parts)
+          df = df.sample(min(50_000, len(df)), random_state=1)
+
+          os.makedirs("puzzles", exist_ok=True)
+          for i in range(0, len(df), 1000):
+              df.iloc[i:i+1000].to_json(f"puzzles/{i//1000}.json", orient="records")
+          EOF
+      - name: Save to repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add puzzles
+          git commit -m "Add chess puzzles"
+          git push
