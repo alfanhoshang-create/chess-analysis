@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game analysis</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Game analysis</h1><p id="players">Paste a PGN to begin.</p></header>
+<main>
+  <section>
+    <div class="stage">
+      <div id="bar" title="Evaluation"><div id="fill"></div></div>
+      <div class="wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8"></svg></div>
+    </div>
+    <nav>
+      <button id="first">Start</button><button id="prev">Back</button>
+      <button id="next">Next</button><button id="last">End</button>
+      <button id="flip">Flip board</button>
+    </nav>
+    <p id="info" aria-live="polite"></p>
+  </section>
+  <aside>
+    <textarea id="pgn" placeholder="Paste one game in PGN format"></textarea>
+    <div class="run">
+      <label>Depth <select id="depth"><option value="10">Fast (10)</option><option value="14" selected>Normal (14)</option><option value="18">Deep (18)</option></select></label>
+      <button id="go">Analyse game</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="summary"></div>
+    <ol id="moves"></ol>
+  </aside>
+</main>
+<footer>Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL-3.0)</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
